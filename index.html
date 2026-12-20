@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZORVA AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #111218;
+  --panel: #191a23;
+  --panel2: #22232e;
+  --text: #f5f5fa;
+  --muted: #999aaa;
+  --accent: #9875ff;
+  --border: #30313d;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, Arial, sans-serif;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.app {
+  display: flex;
+  height: 100vh;
+}
+
+.sidebar {
+  width: 255px;
+  background: #171820;
+  border-right: 1px solid var(--border);
+  padding: 19px 13px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  margin-bottom: 25px;
+}
+
+.logo {
+  width: 39px;
+  height: 39px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  font-weight: bold;
+  background: linear-gradient(135deg, #9875ff, #40c9ff);
+}
+
+.brand h2 {
+  font-size: 20px;
+  letter-spacing: 1px;
+}
+
+.brand small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 3px;
+}
+
+.nav-button {
+  width: 100%;
+  background: transparent;
+  color: #d5d5df;
+  border: none;
+  padding: 12px;
+  border-radius: 10px;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+  margin-bottom: 4px;
+}
+
+.nav-button:hover,
+.nav-button.active {
+  background: var(--panel2);
+  color: white;
+}
+
+.nav-button span {
+  display: inline-block;
+  width: 28px;
+  font-size: 17px;
+}
+
+.section-label {
+  color: #777989;
+  font-size: 11px;
+  padding: 20px 12px 9px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.recents {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.recent-item {
+  padding: 10px 12px;
+  color: #b7b8c6;
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.recent-item:hover {
+  background: var(--panel2);
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 8px 4px;
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.avatar {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7657db, #35b8d9);
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+}
+
+.profile small {
+  color: var(--muted);
+  display: block;
+  margin-top: 4px;
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar {
+  height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.model-select {
+  background: var(--panel2);
+  color: white;
+  border: 1px solid var(--border);
+  padding: 9px 12px;
+  border-radius: 9px;
+  outline: none;
+  max-width: 220px;
+}
+
+.top-actions {
+  display: flex;
+  gap: 9px;
+}
+
+.small-button {
+  background: var(--panel2);
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 13px;
+  cursor: pointer;
+}
+
+.small-button:hover {
+  border-color: var(--accent);
+}
+
+.chat-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 30px 20px;
+}
+
+.welcome {
+  text-align: center;
+  margin: 10vh auto 35px;
+  max-width: 650px;
+}
+
+.welcome-logo {
+  font-size: 55px;
+  margin-bottom: 20px;
+}
+
+.welcome h1 {
+  font-size: clamp(30px, 5vw, 43px);
+  margin-bottom: 13px;
+  background: linear-gradient(90deg, #a78bfa, #4acbff);
+  color: transparent;
+  background-clip: text;
+}
+
+.welcome p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 27px;
+}
+
+.suggestion {
+  background: var(--panel);
+  color: #d7d6e4;
+  border: 1px solid var(--border);
+  padding: 12px 15px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.suggestion:hover {
+  border-color: var(--accent);
+}
+
+.messages {
+  max-width: 850px;
+  margin: auto;
+}
+
+.message {
+  display: flex;
+  gap: 13px;
+  margin: 25px 0;
+  align-items: flex-start;
+}
+
+.message-avatar {
+  width: 35px;
+  height: 35px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--panel2);
+}
+
+.message-content {
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-top: 5px;
+  font-size: 14px;
+}
+
+.message.user .message-avatar {
+  background: #6046b5;
+}
+
+.composer-area {
+  padding: 10px 20px 22px;
+}
+
+.composer {
+  max-width: 850px;
+  margin: auto;
+  border: 1px solid #41404e;
+  background: #20212b;
+  border-radius: 19px;
+  padding: 12px 14px;
+  box-shadow: 0 10px 40px #0003;
+}
+
+.composer textarea {
+  width: 100%;
+  min-height: 48px;
+  max-height: 160px;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: white;
+  font-size: 15px;
+  font-family: inherit;
+  padding: 8px;
+}
+
+.composer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tools {
+  display: flex;
+  gap: 7px;
+}
+
+.tool-button {
+  background: transparent;
+  color: #bfc0cf;
+  border: none;
+  padding: 8px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.tool-button:hover {
+  background: #30313e;
+}
+
+.send-button {
+  background: linear-gradient(135deg, #9875ff, #5c9cff);
+  color: white;
+  border: none;
+  padding: 10px 17px;
+  border-radius: 11px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.send-button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.status {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 10px;
+}
+
+.status.online {
+  color: #64dba1;
+}
+
+.status.offline {
+  color: #ff8585;
+}
+
+.think-label {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.typing {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 10px 0;
+}
+
+@media(max-width:700px) {
+  .sidebar {
+    width: 65px;
+    padding: 12px 6px;
+  }
+
+  .brand {
+    justify-content: center;
+    padding: 5px 0;
+  }
+
+  .brand h2,
+  .brand small,
+  .nav-button .nav-text,
+  .section-label,
+  .recent-item,
+  .profile-details {
+    display: none;
+  }
+
+  .nav-button {
+    text-align: center;
+    padding: 13px 5px;
+  }
+
+  .nav-button span {
+    width: auto;
+  }
+
+  .profile {
+    justify-content: center;
+  }
+
+  .topbar {
+    padding: 0 10px;
+  }
+
+  .chat-area {
+    padding: 15px 12px;
+  }
+
+  .composer-area {
+    padding: 8px;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">Z</div>
+      <div>
+        <h2>ZORVA AI</h2>
+        <small>YOUR AI ASSISTANT</small>
+      </div>
+    </div>
+
+    <button class="nav-button active" onclick="newChat()">
+      <span>＋</span><span class="nav-text">New Chat</span>
+    </button>
+
+    <button class="nav-button" onclick="showPage('Images')">
+      <span>▧</span><span class="nav-text">Images</span>
+    </button>
+
+    <button class="nav-button" onclick="showPage('Library')">
+      <span>▤</span><span class="nav-text">Library</span>
+    </button>
+
+    <button class="nav-button" onclick="showPage('Plugins')">
+      <span>◈</span><span class="nav-text">Plugins</span>
+    </button>
+
+    <button class="nav-button" onclick="showPage('More')">
+      <span>•••</span><span class="nav-text">More</span>
+    </button>
+
+    <button class="nav-button" onclick="showPage('Projects')">
+      <span>▣</span><span class="nav-text">Projects</span>
+    </button>
+
+    <div class="section-label">Recent chats</div>
+    <div class="recents" id="recents"></div>
+
+    <button class="nav-button" onclick="showPage('Settings')">
+      <span>⚙</span><span class="nav-text">Settings</span>
+    </button>
+
+    <div class="profile">
+      <div class="avatar">U</div>
+      <div class="profile-details">
+        <strong>User</strong>
+        <small>Personal account</small>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <select class="model-select" id="modelSelect">
+        <option value="qwen3:1.7b">Qwen3 1.7B</option>
+      </select>
+
+      <div class="top-actions">
+        <button class="small-button" id="thinkButton"
+          onclick="toggleThink()">Think: OFF</button>
+        <button class="small-button" onclick="checkStatus()">● Status</button>
+      </div>
+    </header>
+
+    <section class="chat-area" id="chatArea">
+
+      <div class="welcome" id="welcome">
+        <div class="welcome-logo">✦</div>
+        <h1>What can I help you with?</h1>
+        <p>
+          Welcome to ZORVA AI. Ask questions, explore ideas,
+          learn something new or build something amazing.
+        </p>
+
+        <div class="suggestions">
+          <button class="suggestion"
+            onclick="useSuggestion('Teach me something interesting')">
+            ✨ Teach me something
+          </button>
+          <button class="suggestion"
+            onclick="useSuggestion('Help me write some code')">
+            💻 Write code
+          </button>
+          <button class="suggestion"
+            onclick="useSuggestion('Give me an innovative invention idea')">
+            💡 Invention ideas
+          </button>
+          <button class="suggestion"
+            onclick="useSuggestion('Help me plan a business')">
+            🚀 Business planning
+          </button>
+        </div>
+      </div>
+
+      <div class="messages" id="messages"></div>
+    </section>
+
+    <footer class="composer-area">
+      <div class="composer">
+        <textarea id="messageInput"
+          placeholder="Message ZORVA AI..."
+          onkeydown="handleKey(event)"></textarea>
+
+        <div class="composer-bottom">
+          <div class="tools">
+            <button class="tool-button" onclick="document.getElementById('fileInput').click()">＋</button>
+            <input type="file" id="fileInput" hidden>
+            <button class="tool-button" onclick="startVoice()">🎙 Voice</button>
+            <button class="tool-button" onclick="speakLast()">🔊 Read</button>
+          </div>
+
+          <button class="send-button" id="sendButton"
+            onclick="sendMessage()">Send ↑</button>
+        </div>
+      </div>
+
+      <div class="status" id="status">
+        Connecting to ZORVA AI...
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+let chatHistory = [];
+let thinkMode = false;
+let busy = false;
+let lastReply = "";
+let chats = [];
+
+const input = document.getElementById("messageInput");
+const messages = document.getElementById("messages");
+const welcome = document.getElementById("welcome");
+const statusBox = document.getElementById("status");
+const modelSelect = document.getElementById("modelSelect");
+
+async function loadModels() {
+  try {
+    const response = await fetch("/api/models");
+    const data = await response.json();
+
+    if (data.models && data.models.length) {
+      modelSelect.innerHTML = "";
+
+      data.models.forEach(model => {
+        const option = document.createElement("option");
+        option.value = model.name;
+        option.textContent = model.name;
+        modelSelect.appendChild(option);
+      });
+    }
+  } catch (error) {
+    console.error("Model loading error:", error);
+  }
+}
+
+async function checkStatus() {
+  try {
+    const response = await fetch("/status");
+
+    if (!response.ok) throw new Error("Offline");
+
+    const data = await response.json();
+
+    statusBox.textContent =
+      "● ZORVA AI connected to Ollama";
+    statusBox.className = "status online";
+  } catch (error) {
+    statusBox.textContent =
+      "● Ollama offline — start Ollama to chat";
+    statusBox.className = "status offline";
+  }
+}
+
+function toggleThink() {
+  thinkMode = !thinkMode;
+
+  document.getElementById("thinkButton").textContent =
+    thinkMode ? "Think: ON" : "Think: OFF";
+}
+
+function addMessage(role, text) {
+  welcome.style.display = "none";
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "message " + role;
+
+  const avatar = document.createElement("div");
+  avatar.className = "message-avatar";
+  avatar.textContent = role === "user" ? "U" : "✦";
+
+  const content = document.createElement("div");
+  content.className = "message-content";
+  content.textContent = text;
+
+  wrapper.appendChild(avatar);
+  wrapper.appendChild(content);
+  messages.appendChild(wrapper);
+
+  document.getElementById("chatArea").scrollTop =
+    document.getElementById("chatArea").scrollHeight;
+
+  return content;
+}
+
+async function sendMessage() {
+  const text = input.value.trim();
+
+  if (!text || busy) return;
+
+  busy = true;
+  document.getElementById("sendButton").disabled = true;
+
+  addMessage("user", text);
+
+  chatHistory.push({
+    role: "user",
+    content: text
+  });
+
+  input.value = "";
+
+  const typing = addMessage("assistant", "ZORVA is thinking...");
+
+  try {
+    const response = await fetch("/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        messages: chatHistory,
+        model: modelSelect.value,
+        think: thinkMode
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Something went wrong.");
+    }
+
+    const reply = data.reply || "I could not generate a response.";
+
+    typing.textContent = reply;
+    lastReply = reply;
+
+    chatHistory.push({
+      role: "assistant",
+      content: reply
+    });
+
+    saveRecent(text);
+
+  } catch (error) {
+    typing.textContent = "Error: " + error.message;
+    statusBox.textContent = "● Connection error";
+    statusBox.className = "status offline";
+  }
+
+  busy = false;
+  document.getElementById("sendButton").disabled = false;
+  input.focus();
+}
+
+function handleKey(event) {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+}
+
+function useSuggestion(text) {
+  input.value = text;
+  sendMessage();
+}
+
+function newChat() {
+  chatHistory = [];
+  messages.innerHTML = "";
+  welcome.style.display = "block";
+  input.value = "";
+  lastReply = "";
+  input.focus();
+}
+
+function saveRecent(text) {
+  chats.unshift(text);
+  chats = chats.slice(0, 15);
+
+  const recentBox = document.getElementById("recents");
+  recentBox.innerHTML = "";
+
+  chats.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "recent-item";
+    div.textContent = item;
+    div.onclick = () => {
+      newChat();
+      input.value = item;
+    };
+    recentBox.appendChild(div);
+  });
+}
+
+function showPage(page) {
+  if (page === "Settings") {
+    const voice = localStorage.getItem("zorvaVoice") || "on";
+    const rate = localStorage.getItem("zorvaRate") || "1";
+
+    const settings = prompt(
+      "ZORVA AI SETTINGS\n\n" +
+      "Voice replies: " + voice +
+      "\nSpeech rate: " + rate +
+      "\n\nType 'off' to disable voice replies or 'on' to enable them."
+    );
+
+    if (settings === "on" || settings === "off") {
+      localStorage.setItem("zorvaVoice", settings);
+    }
+
+    return;
+  }
+
+  if (page === "More") {
+    alert("More features will be added to ZORVA AI.");
+    return;
+  }
+
+  newChat();
+  welcome.style.display = "block";
+  welcome.querySelector("h1").textContent = page;
+  welcome.querySelector("p").textContent =
+    page + " features are coming soon to ZORVA AI.";
+}
+
+function startVoice() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Voice input is not supported in this browser. Try Chrome.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-IN";
+  recognition.interimResults = false;
+
+  recognition.onresult = event => {
+    input.value += event.results[0][0].transcript;
+  };
+
+  recognition.onerror = () => {
+    alert("Could not recognize your voice. Try again.");
+  };
+
+  recognition.start();
+}
+
+function speakLast() {
+  if (!lastReply) {
+    alert("There is no ZORVA reply to read yet.");
+    return;
+  }
+
+  if (!("speechSynthesis" in window)) {
+    alert("Speech is not supported in this browser.");
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(lastReply);
+  utterance.lang = "en-IN";
+  utterance.rate = 1;
+  utterance.pitch = 1;
+
+  speechSynthesis.speak(utterance);
+}
+
+loadModels();
+checkStatus();
+setInterval(checkStatus, 30000);
+</script>
+</body>
+</html>
